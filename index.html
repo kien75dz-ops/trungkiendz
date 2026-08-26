@@ -3,42 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <title>Đơn Đăng Ký 02 Môn Lựa Chọn</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Dùng html2canvas + jsPDF, KHÔNG dùng html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: "Times New Roman", Times, serif;
       background: #e9ecef;
       margin: 0;
       padding: 20px;
       display: flex;
-      flex-wrap: wrap; /* Đưa form lên trên, giấy xuống dưới trên điện thoại */
+      flex-wrap: wrap;
       gap: 20px;
       justify-content: center;
     }
+
+    /* =========================
+       FORM BÊN TRÁI
+       ========================= */
+
     .form-panel {
-      background: #ffffff;
+      background: #fff;
       padding: 20px;
       border-radius: 8px;
       width: 320px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       height: fit-content;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
+
     .form-group {
       margin-bottom: 12px;
     }
+
     label {
       display: block;
       font-weight: bold;
       margin-bottom: 4px;
       font-size: 14px;
     }
-    input[type="text"], input[type="number"] {
+
+    input[type="text"],
+    input[type="number"] {
       width: 100%;
       padding: 8px;
-      box-sizing: border-box;
       border: 1px solid #ccc;
       border-radius: 4px;
     }
+
     .subject-list {
       max-height: 220px;
       overflow-y: auto;
@@ -46,10 +63,12 @@
       padding: 8px;
       border-radius: 4px;
     }
+
     .subject-item {
       margin-bottom: 6px;
       font-size: 14px;
     }
+
     button {
       width: 100%;
       background: #007bff;
@@ -62,127 +81,209 @@
       cursor: pointer;
       margin-top: 10px;
     }
+
     button:hover {
       background: #0056b3;
     }
 
-    /* Khổ giấy A4 hiển thị chuẩn, khóa cứng kích thước chống bóp méo */
+    /* =========================
+       KHUNG ĐƠN
+       ========================= */
+
     #pdf-template {
-      width: 210mm;
-      min-height: 297mm;
-      flex-shrink: 0; /* Quan trọng: Ngăn điện thoại bóp nhỏ tờ giấy */
+      width: 794px;
+      min-height: 1123px;
+
       background: white;
-      padding: 12mm 15mm 10mm 15mm;
-      box-sizing: border-box;
-      height: 297mm;
-      min-height: 297mm;
-      max-height: 297mm;
-      overflow: hidden;
-      font-size: 11pt;
-      line-height: 1.18;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+      padding: 40px 45px 30px 45px;
+
       color: #000;
+
+      font-size: 13px;
+      line-height: 1.25;
+
+      flex-shrink: 0;
+
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+      overflow: visible;
     }
+
+    /* =========================
+       HEADER
+       ========================= */
+
     .header-table {
       width: 100%;
       border-collapse: collapse;
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
+
     .header-table td {
       vertical-align: top;
+      font-size: 14px;
     }
+
+    /* =========================
+       TIÊU ĐỀ
+       ========================= */
+
     .title {
       text-align: center;
       font-weight: bold;
-      font-size: 13pt;
-      margin: 8px 0;
-      line-height: 1.15;
+      font-size: 17px;
+      margin: 12px 0;
+      line-height: 1.2;
     }
+
+    /* =========================
+       BẢNG MÔN
+       ========================= */
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 5px 0 7px 0;
+      margin: 7px 0 10px 0;
     }
-    .data-table th, .data-table td {
+
+    .data-table th,
+    .data-table td {
       border: 1px solid black;
-      padding: 2px 4px;
+      padding: 3px 5px;
       text-align: center;
+      height: 28px;
     }
+
     .data-table td:nth-child(2) {
       text-align: left;
     }
+
+    /* =========================
+       BẢNG KÝ
+       ========================= */
+
     .sign-table {
       width: 100%;
-      margin-top: 8px;
+      margin-top: 12px;
       text-align: center;
+      border-collapse: collapse;
     }
 
-    /* PDF: giữ toàn bộ đơn trong đúng 1 trang A4 */
-    #pdf-template,
-    #pdf-template * {
-      page-break-inside: avoid !important;
+    .sign-table td {
+      vertical-align: top;
     }
 
-    #pdf-template .data-table {
-      page-break-inside: avoid !important;
+    /* =========================
+       KHÔNG CHO TRÌNH DUYỆT
+       TỰ CHIA NỘI DUNG
+       ========================= */
+
+    #pdf-template table,
+    #pdf-template tr,
+    #pdf-template td,
+    #pdf-template p,
+    #pdf-template .title {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 0;
-      }
+    /* =========================
+       MOBILE
+       ========================= */
+
+    @media (max-width: 900px) {
       body {
-        padding: 0;
-        margin: 0;
+        align-items: center;
       }
+
       #pdf-template {
-        box-shadow: none;
-        margin: 0;
+        transform-origin: top center;
       }
     }
   </style>
 </head>
+
 <body>
 
-  <!-- BẢNG ĐIỀN THÔNG TIN BÊN TRÁI -->
+  <!-- =========================
+       FORM NHẬP
+       ========================= -->
+
   <div class="form-panel">
+
     <h3>Nhập thông tin</h3>
+
     <div class="form-group">
       <label>Họ và tên học sinh:</label>
-      <input type="text" id="in_name" placeholder="Võ Đức Hiệp" oninput="updatePreview()">
+      <input
+        type="text"
+        id="in_name"
+        placeholder="Võ Đức Hiệp"
+        oninput="updatePreview()"
+      >
     </div>
+
     <div class="form-group">
       <label>Lớp cũ (năm học 2025 - 2026):</label>
-      <input type="text" id="in_class" value="11B5" oninput="updatePreview()">
+      <input
+        type="text"
+        id="in_class"
+        value="11B5"
+        oninput="updatePreview()"
+      >
     </div>
+
     <div class="form-group">
       <label>Số thứ tự (STT):</label>
-      <input type="text" id="in_stt" placeholder="14" oninput="updatePreview()">
+      <input
+        type="text"
+        id="in_stt"
+        placeholder="14"
+        oninput="updatePreview()"
+      >
     </div>
+
     <div class="form-group">
       <label>Chọn đúng 2 môn thi:</label>
       <div class="subject-list" id="subjectContainer"></div>
     </div>
-    <button onclick="exportPDF()">Tải file PDF về máy</button>
+
+    <button onclick="exportPDF()">
+      Tải file PDF về máy
+    </button>
+
   </div>
 
-  <!-- BẢN IN PDF CHUẨN ĐỊNH DẠNG -->
+
+  <!-- =========================
+       NỘI DUNG ĐƠN
+       ========================= -->
+
   <div id="pdf-template">
+
+    <!-- HEADER -->
+
     <table class="header-table">
       <tr>
-        <td style="width: 48%; font-size: 12pt;">
+
+        <td style="width:48%;">
           <strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br>
           <strong>THÀNH PHỐ HỒ CHÍ MINH</strong><br>
           <strong>TRƯỜNG THPT LÊ TRỌNG TẤN</strong>
         </td>
-        <td style="width: 52%; font-size: 12pt;">
+
+        <td style="width:52%;">
           <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
           <strong>Độc lập – Tự do – Hạnh phúc</strong>
         </td>
+
       </tr>
     </table>
+
+
+    <!-- TIÊU ĐỀ -->
 
     <div class="title">
       ĐƠN ĐĂNG KÝ 02 MÔN LỰA CHỌN<br>
@@ -190,155 +291,593 @@
       NĂM HỌC 2026 – 2027
     </div>
 
-    <p style="margin-left: 50px; margin-bottom: 6px;">
-      <u><strong><em>Kính gửi:</em></strong></u> <strong>- Ban Lãnh đạo Trường THPT Lê Trọng Tấn</strong>
+
+    <!-- KÍNH GỬI -->
+
+    <p style="margin-left:35px; margin-bottom:5px;">
+      <u>
+        <strong>
+          <em>Kính gửi:</em>
+        </strong>
+      </u>
+
+      <strong>
+        - Ban Lãnh đạo Trường THPT Lê Trọng Tấn
+      </strong>
     </p>
 
-    <p style="margin: 4px 0;">Em tên là: <strong id="out_name">...................................................</strong></p>
-    <p style="margin: 4px 0;">
-      Lớp cũ năm học 2025 - 2026: <strong id="out_class">11B5</strong> &nbsp;STT: <strong id="out_stt">....</strong>
+
+    <!-- THÔNG TIN -->
+
+    <p style="margin:3px 0;">
+      Em tên là:
+      <strong id="out_name">
+        ...................................................
+      </strong>
     </p>
 
-    <p style="text-align: justify; margin: 8px 0 4px 0; text-indent: 30px;">
+    <p style="margin:3px 0;">
+      Lớp cũ năm học 2025 - 2026:
+      <strong id="out_class">11B5</strong>
+
+      &nbsp;&nbsp;
+
+      STT:
+      <strong id="out_stt">....</strong>
+    </p>
+
+
+    <!-- NỘI DUNG -->
+
+    <p
+      style="
+        text-align:justify;
+        margin:6px 0 4px 0;
+        text-indent:30px;
+      "
+    >
       Theo quy định của Bộ Giáo dục và Đào tạo, kỳ thi Tốt nghiệp THPT gồm 4 môn là Toán, Văn và 02 môn học sinh lựa chọn trong các môn: Ngoại ngữ, Lịch sử, Địa lý, Vật lý, Hóa học, Sinh học, Tin học, Công nghệ, Giáo dục Kinh tế và Pháp luật.
     </p>
 
-    <p style="margin: 4px 0;">Em đăng ký môn Toán, Văn và 02 môn lựa chọn là:</p>
+
+    <p style="margin:4px 0;">
+      Em đăng ký môn Toán, Văn và 02 môn lựa chọn là:
+    </p>
+
+
+    <!-- BẢNG MÔN -->
 
     <table class="data-table">
+
       <thead>
         <tr>
-          <th style="width: 10%;">STT</th>
-          <th style="width: 45%;">Tên môn học</th>
-          <th style="width: 25%;">Đăngký</th>
-          <th style="width: 20%;">Ghi chú</th>
+          <th style="width:10%;">STT</th>
+          <th style="width:45%;">Tên môn học</th>
+          <th style="width:25%;">Đăng ký</th>
+          <th style="width:20%;">Ghi chú</th>
         </tr>
       </thead>
+
       <tbody id="tableBody"></tbody>
+
     </table>
 
-    <p style="margin: 2px 0;"><u><strong><em>Lưu ý:</em></strong></u></p>
-    <p style="margin: 2px 0 4px 0; padding-left: 20px;"><strong><em>- 02 môn lựa chọn này phải được học ở lớp 12.</em></strong></p>
-    <p style="margin: 2px 0; text-align: justify; text-indent: 20px;">
+
+    <!-- LƯU Ý -->
+
+    <p style="margin:2px 0;">
+      <u>
+        <strong>
+          <em>Lưu ý:</em>
+        </strong>
+      </u>
+    </p>
+
+    <p
+      style="
+        margin:2px 0 4px 0;
+        padding-left:20px;
+      "
+    >
+      <strong>
+        <em>
+          - 02 môn lựa chọn này phải được học ở lớp 12.
+        </em>
+      </strong>
+    </p>
+
+    <p
+      style="
+        margin:2px 0;
+        text-align:justify;
+        text-indent:20px;
+      "
+    >
       Em xin hứa thực hiện đầy đủ các quy định của nhà trường về việc học tập theo thời khóa biểu “chạy”.
     </p>
 
+
+    <!-- CHỮ KÝ -->
+
     <table class="sign-table">
+
       <tr>
-        <td style="width: 45%;"></td>
-        <td style="width: 55%; font-size: 13pt;">
-          Ngày04tháng08năm2026
+        <td style="width:45%;"></td>
+
+        <td style="width:55%; font-size:14px;">
+          Ngày 04 tháng 08 năm 2026
         </td>
       </tr>
+
       <tr>
-        <td style="vertical-align: top; padding-top: 5px;">
-          <strong>Xác nhận<br>của Phụ huynh học sinh</strong><br>
-          <em>(Ký tên, ghi rõ họ tên)</em>
+
+        <td style="padding-top:6px;">
+          <strong>
+            Xác nhận<br>
+            của Phụ huynh học sinh
+          </strong>
+
+          <br>
+
+          <em>
+            (Ký tên, ghi rõ họ tên)
+          </em>
         </td>
-        <td style="vertical-align: top; padding-top: 5px;">
-          <strong>Người làm đơn</strong><br>
-          <em>(Kýtên,ghirõhọtên)</em>
+
+        <td style="padding-top:6px;">
+          <strong>
+            Người làm đơn
+          </strong>
+
+          <br>
+
+          <em>
+            (Ký tên, ghi rõ họ tên)
+          </em>
         </td>
+
       </tr>
+
       <tr>
-        <td style="padding-top: 60px;">
+
+        <td style="padding-top:45px;">
           ........................................
         </td>
-        <td style="padding-top: 60px;">
+
+        <td style="padding-top:45px;">
           ...................................................
         </td>
+
       </tr>
+
     </table>
+
   </div>
 
+
+  <!-- =========================
+       JAVASCRIPT
+       ========================= -->
+
   <script>
+
     const subjects = [
-      "Tiếng Anh", "Lịch sử", "Địa lý", "Vật lý",
-      "Hóa học", "Sinh học", "Tin học", "Công nghệ",
+      "Tiếng Anh",
+      "Lịch sử",
+      "Địa lý",
+      "Vật lý",
+      "Hóa học",
+      "Sinh học",
+      "Tin học",
+      "Công nghệ",
       "Giáo dục Kinh tế và Pháp luật"
     ];
 
     let selectedSubjects = [];
 
-    const subContainer = document.getElementById("subjectContainer");
+
+    /* =========================
+       TẠO DANH SÁCH MÔN
+       ========================= */
+
+    const subContainer =
+      document.getElementById("subjectContainer");
+
     subjects.forEach((sub, idx) => {
+
       const div = document.createElement("div");
+
       div.className = "subject-item";
-      div.innerHTML = `<label><input type="checkbox" value="${sub}" onchange="handleSelect(this)"> ${idx + 1}. ${sub}</label>`;
+
+      div.innerHTML = `
+        <label>
+          <input
+            type="checkbox"
+            value="${sub}"
+            onchange="handleSelect(this)"
+          >
+          ${idx + 1}. ${sub}
+        </label>
+      `;
+
       subContainer.appendChild(div);
+
     });
 
+
+    /* =========================
+       CHỌN MÔN
+       ========================= */
+
     function handleSelect(elem) {
+
       if (elem.checked) {
+
         if (selectedSubjects.length >= 2) {
+
           alert("Chỉ được chọn đúng 2 môn!");
+
           elem.checked = false;
+
           return;
         }
+
         selectedSubjects.push(elem.value);
+
       } else {
-        selectedSubjects = selectedSubjects.filter(s => s !== elem.value);
+
+        selectedSubjects =
+          selectedSubjects.filter(
+            s => s !== elem.value
+          );
+
       }
+
       renderTable();
     }
 
+
+    /* =========================
+       RENDER BẢNG
+       ========================= */
+
     function renderTable() {
-      const tbody = document.getElementById("tableBody");
+
+      const tbody =
+        document.getElementById("tableBody");
+
       tbody.innerHTML = "";
+
       subjects.forEach((sub, idx) => {
-        const isChecked = selectedSubjects.includes(sub);
+
+        const isChecked =
+          selectedSubjects.includes(sub);
+
         tbody.innerHTML += `
+
           <tr>
-            <td>${idx + 1}</td>
-            <td>${sub}</td>
-            <td style="font-weight: bold; font-size: 13pt;">${isChecked ? 'X' : ''}</td>
+
+            <td>
+              ${idx + 1}
+            </td>
+
+            <td>
+              ${sub}
+            </td>
+
+            <td
+              style="
+                font-weight:bold;
+                font-size:16px;
+              "
+            >
+              ${isChecked ? "X" : ""}
+            </td>
+
             <td></td>
+
           </tr>
+
         `;
+
       });
+
     }
+
+
+    /* =========================
+       UPDATE PREVIEW
+       ========================= */
 
     function updatePreview() {
-      document.getElementById("out_name").innerText = document.getElementById("in_name").value || "...................................................";
-      document.getElementById("out_class").innerText = document.getElementById("in_class").value || "11B5";
-      document.getElementById("out_stt").innerText = document.getElementById("in_stt").value || "....";
+
+      document.getElementById("out_name").innerText =
+        document.getElementById("in_name").value ||
+        "...................................................";
+
+      document.getElementById("out_class").innerText =
+        document.getElementById("in_class").value ||
+        "11B5";
+
+      document.getElementById("out_stt").innerText =
+        document.getElementById("in_stt").value ||
+        "....";
+
     }
 
-    function exportPDF() {
+
+    /* =========================
+       XUẤT PDF
+       ========================= */
+
+    async function exportPDF() {
+
       if (selectedSubjects.length !== 2) {
-        alert("Vui lòng chọn đúng 2 môn trước khi tải PDF!");
+
+        alert(
+          "Vui lòng chọn đúng 2 môn trước khi tải PDF!"
+        );
+
         return;
       }
-      const name = document.getElementById("in_name").value.trim();
-      const lop = document.getElementById("in_class").value.trim();
 
-      const element = document.getElementById("pdf-template");
-      const opt = {
-        margin: 0,
-        filename: `Don_dang_ky_02_mon_${lop}_${name || 'hoc_sinh'}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          windowWidth: 1024,
-          scrollX: 0,
-          scrollY: 0
-        },
-        pagebreak: {
-          mode: ['avoid-all', 'css', 'legacy']
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: 'a4',
-          orientation: 'portrait',
-          compress: true
-        }
-      };
 
-      html2pdf().set(opt).from(element).save();
+      const element =
+        document.getElementById("pdf-template");
+
+
+      const name =
+        document.getElementById("in_name")
+          .value
+          .trim();
+
+      const lop =
+        document.getElementById("in_class")
+          .value
+          .trim();
+
+
+      /*
+        ==================================================
+        TẠO CLONE RIÊNG CHO PDF
+        ==================================================
+      */
+
+      const clone =
+        element.cloneNode(true);
+
+
+      clone.id = "pdf-export-copy";
+
+
+      /*
+        Đưa clone ra ngoài màn hình.
+        Nó sẽ có kích thước chính xác,
+        không bị ảnh hưởng bởi flex của body.
+      */
+
+      clone.style.position = "absolute";
+      clone.style.left = "0";
+      clone.style.top = "0";
+      clone.style.margin = "0";
+
+      clone.style.width = "794px";
+      clone.style.minWidth = "794px";
+      clone.style.maxWidth = "794px";
+
+      clone.style.height = "auto";
+      clone.style.minHeight = "0";
+      clone.style.maxHeight = "none";
+
+      clone.style.overflow = "visible";
+
+      clone.style.transform = "none";
+
+      clone.style.boxShadow = "none";
+
+      clone.style.background = "#ffffff";
+
+
+      /*
+        Quan trọng:
+        Không để clone bị giới hạn bởi viewport.
+      */
+
+      const wrapper =
+        document.createElement("div");
+
+      wrapper.style.position = "absolute";
+      wrapper.style.left = "-100000px";
+      wrapper.style.top = "0";
+
+      wrapper.style.width = "794px";
+
+      wrapper.style.background = "#ffffff";
+
+
+      wrapper.appendChild(clone);
+
+      document.body.appendChild(wrapper);
+
+
+      /*
+        Chờ browser render xong.
+      */
+
+      await new Promise(resolve =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(resolve)
+        )
+      );
+
+
+      try {
+
+        /*
+          ==================================================
+          CHỤP TOÀN BỘ CLONE
+          ==================================================
+        */
+
+        const canvas =
+          await html2canvas(clone, {
+
+            scale: 2,
+
+            useCORS: true,
+
+            allowTaint: false,
+
+            backgroundColor: "#ffffff",
+
+            logging: false,
+
+            scrollX: 0,
+
+            scrollY: 0,
+
+            width: clone.scrollWidth,
+
+            height: clone.scrollHeight,
+
+            windowWidth: clone.scrollWidth,
+
+            windowHeight: clone.scrollHeight
+
+          });
+
+
+        /*
+          ==================================================
+          TẠO PDF A4
+          ==================================================
+        */
+
+        const { jsPDF } =
+          window.jspdf;
+
+
+        const pdf =
+          new jsPDF({
+
+            orientation: "portrait",
+
+            unit: "mm",
+
+            format: "a4",
+
+            compress: true
+
+          });
+
+
+        const A4_WIDTH = 210;
+        const A4_HEIGHT = 297;
+
+
+        /*
+          ==================================================
+          TÍNH SCALE ĐỂ TOÀN BỘ NỘI DUNG
+          VỪA TRONG 1 TRANG
+          ==================================================
+        */
+
+        const scaleX =
+          A4_WIDTH / canvas.width;
+
+        const scaleY =
+          A4_HEIGHT / canvas.height;
+
+
+        const scale =
+          Math.min(scaleX, scaleY);
+
+
+        const imgWidth =
+          canvas.width * scale;
+
+        const imgHeight =
+          canvas.height * scale;
+
+
+        /*
+          Căn giữa trang.
+        */
+
+        const x =
+          (A4_WIDTH - imgWidth) / 2;
+
+        const y =
+          (A4_HEIGHT - imgHeight) / 2;
+
+
+        /*
+          ==================================================
+          CHỈ THÊM DUY NHẤT 1 ẢNH
+          => PDF CHỈ CÓ 1 TRANG
+          ==================================================
+        */
+
+        const image =
+          canvas.toDataURL(
+            "image/jpeg",
+            0.98
+          );
+
+
+        pdf.addImage(
+          image,
+          "JPEG",
+          x,
+          y,
+          imgWidth,
+          imgHeight,
+          undefined,
+          "FAST"
+        );
+
+
+        /*
+          ==================================================
+          LƯU PDF
+          ==================================================
+        */
+
+        pdf.save(
+          `Don_dang_ky_02_mon_${lop}_${name || "hoc_sinh"}.pdf`
+        );
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        alert(
+          "Có lỗi khi tạo PDF. Hãy thử lại!"
+        );
+
+      } finally {
+
+        /*
+          Xóa clone sau khi xuất.
+        */
+
+        wrapper.remove();
+
+      }
+
     }
 
+
+    /* =========================
+       KHỞI TẠO
+       ========================= */
+
     renderTable();
+
+    updatePreview();
+
   </script>
+
 </body>
 </html>
