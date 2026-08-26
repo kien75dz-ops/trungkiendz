@@ -11,6 +11,7 @@
       margin: 0;
       padding: 20px;
       display: flex;
+      flex-wrap: wrap; /* Đưa form lên trên, giấy xuống dưới trên điện thoại */
       gap: 20px;
       justify-content: center;
     }
@@ -65,10 +66,11 @@
       background: #0056b3;
     }
 
-    /* Khổ giấy A4 hiển thị chuẩn */
+    /* Khổ giấy A4 hiển thị chuẩn, khóa cứng kích thước chống bóp méo */
     #pdf-template {
       width: 210mm;
       min-height: 297mm;
+      flex-shrink: 0; /* Quan trọng: Ngăn điện thoại bóp nhỏ tờ giấy */
       background: white;
       padding: 20mm 20mm 15mm 20mm;
       box-sizing: border-box;
@@ -286,7 +288,7 @@
         margin: 0,
         filename: `Don_dang_ky_02_mon_${lop}_${name || 'hoc_sinh'}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: { scale: 2, useCORS: true, windowWidth: 1024 }, // Ép kích thước màn hình để không bị vỡ trên mobile
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
