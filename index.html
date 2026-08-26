@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <title>Đơn Đăng Ký 02 Môn Lựa Chọn</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Bổ sung meta viewport quan trọng cho mobile -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     body {
@@ -12,32 +11,27 @@
       margin: 0;
       padding: 20px;
       display: flex;
-      flex-wrap: wrap; 
+      flex-wrap: wrap; /* Đưa form lên trên, giấy xuống dưới trên điện thoại */
       gap: 20px;
       justify-content: center;
     }
-    
     .form-panel {
       background: #ffffff;
       padding: 20px;
       border-radius: 8px;
-      width: 100%; /* Sửa thành 100% để hiển thị tốt trên mobile */
-      max-width: 400px;
+      width: 320px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       height: fit-content;
     }
-    
     .form-group {
       margin-bottom: 12px;
     }
-    
     label {
       display: block;
       font-weight: bold;
       margin-bottom: 4px;
       font-size: 14px;
     }
-    
     input[type="text"], input[type="number"] {
       width: 100%;
       padding: 8px;
@@ -45,7 +39,6 @@
       border: 1px solid #ccc;
       border-radius: 4px;
     }
-    
     .subject-list {
       max-height: 220px;
       overflow-y: auto;
@@ -53,12 +46,10 @@
       padding: 8px;
       border-radius: 4px;
     }
-    
     .subject-item {
       margin-bottom: 6px;
       font-size: 14px;
     }
-    
     button {
       width: 100%;
       background: #007bff;
@@ -71,73 +62,85 @@
       cursor: pointer;
       margin-top: 10px;
     }
-    
     button:hover {
       background: #0056b3;
     }
 
-    /* Container chứa PDF để canh giữa trên màn hình */
-    .pdf-container {
-       width: 100%;
-       overflow-x: auto;
-       display: flex;
-       justify-content: center;
-    }
-
     /* Khổ giấy A4 hiển thị chuẩn, khóa cứng kích thước chống bóp méo */
     #pdf-template {
-      width: 210mm !important; /* Ép cứng chiều rộng A4 */
-      min-width: 210mm !important;
+      width: 210mm;
       min-height: 297mm;
+      flex-shrink: 0; /* Quan trọng: Ngăn điện thoại bóp nhỏ tờ giấy */
       background: white;
-      padding: 20mm 20mm 15mm 20mm;
+      padding: 12mm 15mm 10mm 15mm;
       box-sizing: border-box;
-      font-size: 13pt;
-      line-height: 1.35;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      overflow: hidden;
+      font-size: 11pt;
+      line-height: 1.18;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       color: #000;
-      margin: 0 auto; /* Canh giữa phần tử */
     }
-    
     .header-table {
       width: 100%;
       border-collapse: collapse;
       text-align: center;
-      margin-bottom: 15px;
+      margin-bottom: 8px;
     }
-    
     .header-table td {
       vertical-align: top;
     }
-    
     .title {
       text-align: center;
       font-weight: bold;
-      font-size: 14pt;
-      margin: 15px 0;
-      line-height: 1.3;
+      font-size: 13pt;
+      margin: 8px 0;
+      line-height: 1.15;
     }
-    
     .data-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 8px 0 12px 0;
+      margin: 5px 0 7px 0;
     }
-    
     .data-table th, .data-table td {
       border: 1px solid black;
-      padding: 3px 6px;
+      padding: 2px 4px;
       text-align: center;
     }
-    
     .data-table td:nth-child(2) {
       text-align: left;
     }
-    
     .sign-table {
       width: 100%;
-      margin-top: 15px;
+      margin-top: 8px;
       text-align: center;
+    }
+
+    /* PDF: giữ toàn bộ đơn trong đúng 1 trang A4 */
+    #pdf-template,
+    #pdf-template * {
+      page-break-inside: avoid !important;
+    }
+
+    #pdf-template .data-table {
+      page-break-inside: avoid !important;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        padding: 0;
+        margin: 0;
+      }
+      #pdf-template {
+        box-shadow: none;
+        margin: 0;
+      }
     }
   </style>
 </head>
@@ -166,88 +169,86 @@
   </div>
 
   <!-- BẢN IN PDF CHUẨN ĐỊNH DẠNG -->
-  <div class="pdf-container">
-    <div id="pdf-template">
-      <table class="header-table">
-        <tr>
-          <td style="width: 48%; font-size: 12pt;">
-            <strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br>
-            <strong>THÀNH PHỐ HỒ CHÍ MINH</strong><br>
-            <strong>TRƯỜNG THPT LÊ TRỌNG TẤN</strong>
-          </td>
-          <td style="width: 52%; font-size: 12pt;">
-            <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
-            <strong>Độc lập – Tự do – Hạnh phúc</strong>
-          </td>
-        </tr>
-      </table>
+  <div id="pdf-template">
+    <table class="header-table">
+      <tr>
+        <td style="width: 48%; font-size: 12pt;">
+          <strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br>
+          <strong>THÀNH PHỐ HỒ CHÍ MINH</strong><br>
+          <strong>TRƯỜNG THPT LÊ TRỌNG TẤN</strong>
+        </td>
+        <td style="width: 52%; font-size: 12pt;">
+          <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
+          <strong>Độc lập – Tự do – Hạnh phúc</strong>
+        </td>
+      </tr>
+    </table>
 
-      <div class="title">
-        ĐƠN ĐĂNG KÝ 02 MÔN LỰA CHỌN<br>
-        THI TỐT NGHIỆP THPT<br>
-        NĂM HỌC 2026 – 2027
-      </div>
-
-      <p style="margin-left: 50px; margin-bottom: 6px;">
-        <u><strong><em>Kính gửi:</em></strong></u> <strong>- Ban Lãnh đạo Trường THPT Lê Trọng Tấn</strong>
-      </p>
-
-      <p style="margin: 4px 0;">Em tên là: <strong id="out_name">...................................................</strong></p>
-      <p style="margin: 4px 0;">
-        Lớp cũ năm học 2025 - 2026: <strong id="out_class">11B5</strong> &nbsp;STT: <strong id="out_stt">....</strong>
-      </p>
-
-      <p style="text-align: justify; margin: 8px 0 4px 0; text-indent: 30px;">
-        Theo quy định của Bộ Giáo dục và Đào tạo, kỳ thi Tốt nghiệp THPT gồm 4 môn là Toán, Văn và 02 môn học sinh lựa chọn trong các môn: Ngoại ngữ, Lịch sử, Địa lý, Vật lý, Hóa học, Sinh học, Tin học, Công nghệ, Giáo dục Kinh tế và Pháp luật.
-      </p>
-
-      <p style="margin: 4px 0;">Em đăng ký môn Toán, Văn và 02 môn lựa chọn là:</p>
-
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width: 10%;">STT</th>
-            <th style="width: 45%;">Tên môn học</th>
-            <th style="width: 25%;">Đăngký</th>
-            <th style="width: 20%;">Ghi chú</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-
-      <p style="margin: 2px 0;"><u><strong><em>Lưu ý:</em></strong></u></p>
-      <p style="margin: 2px 0 4px 0; padding-left: 20px;"><strong><em>- 02 môn lựa chọn này phải được học ở lớp 12.</em></strong></p>
-      <p style="margin: 2px 0; text-align: justify; text-indent: 20px;">
-        Em xin hứa thực hiện đầy đủ các quy định của nhà trường về việc học tập theo thời khóa biểu “chạy”.
-      </p>
-
-      <table class="sign-table">
-        <tr>
-          <td style="width: 45%;"></td>
-          <td style="width: 55%; font-size: 13pt;">
-            Ngày04tháng08năm2026
-          </td>
-        </tr>
-        <tr>
-          <td style="vertical-align: top; padding-top: 5px;">
-            <strong>Xác nhận<br>của Phụ huynh học sinh</strong><br>
-            <em>(Ký tên, ghi rõ họ tên)</em>
-          </td>
-          <td style="vertical-align: top; padding-top: 5px;">
-            <strong>Người làm đơn</strong><br>
-            <em>(Kýtên,ghirõhọtên)</em>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding-top: 60px;">
-            ........................................
-          </td>
-          <td style="padding-top: 60px;">
-            ...................................................
-          </td>
-        </tr>
-      </table>
+    <div class="title">
+      ĐƠN ĐĂNG KÝ 02 MÔN LỰA CHỌN<br>
+      THI TỐT NGHIỆP THPT<br>
+      NĂM HỌC 2026 – 2027
     </div>
+
+    <p style="margin-left: 50px; margin-bottom: 6px;">
+      <u><strong><em>Kính gửi:</em></strong></u> <strong>- Ban Lãnh đạo Trường THPT Lê Trọng Tấn</strong>
+    </p>
+
+    <p style="margin: 4px 0;">Em tên là: <strong id="out_name">...................................................</strong></p>
+    <p style="margin: 4px 0;">
+      Lớp cũ năm học 2025 - 2026: <strong id="out_class">11B5</strong> &nbsp;STT: <strong id="out_stt">....</strong>
+    </p>
+
+    <p style="text-align: justify; margin: 8px 0 4px 0; text-indent: 30px;">
+      Theo quy định của Bộ Giáo dục và Đào tạo, kỳ thi Tốt nghiệp THPT gồm 4 môn là Toán, Văn và 02 môn học sinh lựa chọn trong các môn: Ngoại ngữ, Lịch sử, Địa lý, Vật lý, Hóa học, Sinh học, Tin học, Công nghệ, Giáo dục Kinh tế và Pháp luật.
+    </p>
+
+    <p style="margin: 4px 0;">Em đăng ký môn Toán, Văn và 02 môn lựa chọn là:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">STT</th>
+          <th style="width: 45%;">Tên môn học</th>
+          <th style="width: 25%;">Đăngký</th>
+          <th style="width: 20%;">Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+
+    <p style="margin: 2px 0;"><u><strong><em>Lưu ý:</em></strong></u></p>
+    <p style="margin: 2px 0 4px 0; padding-left: 20px;"><strong><em>- 02 môn lựa chọn này phải được học ở lớp 12.</em></strong></p>
+    <p style="margin: 2px 0; text-align: justify; text-indent: 20px;">
+      Em xin hứa thực hiện đầy đủ các quy định của nhà trường về việc học tập theo thời khóa biểu “chạy”.
+    </p>
+
+    <table class="sign-table">
+      <tr>
+        <td style="width: 45%;"></td>
+        <td style="width: 55%; font-size: 13pt;">
+          Ngày04tháng08năm2026
+        </td>
+      </tr>
+      <tr>
+        <td style="vertical-align: top; padding-top: 5px;">
+          <strong>Xác nhận<br>của Phụ huynh học sinh</strong><br>
+          <em>(Ký tên, ghi rõ họ tên)</em>
+        </td>
+        <td style="vertical-align: top; padding-top: 5px;">
+          <strong>Người làm đơn</strong><br>
+          <em>(Kýtên,ghirõhọtên)</em>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 60px;">
+          ........................................
+        </td>
+        <td style="padding-top: 60px;">
+          ...................................................
+        </td>
+      </tr>
+    </table>
   </div>
 
   <script>
@@ -308,24 +309,30 @@
         alert("Vui lòng chọn đúng 2 môn trước khi tải PDF!");
         return;
       }
-      
       const name = document.getElementById("in_name").value.trim();
       const lop = document.getElementById("in_class").value.trim();
+
       const element = document.getElementById("pdf-template");
-      
-      // Xử lý tạo PDF chống lỗi trên điện thoại
       const opt = {
         margin: 0,
         filename: `Don_dang_ky_02_mon_${lop}_${name || 'hoc_sinh'}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { 
-            scale: 2, 
-            useCORS: true, 
-            windowWidth: 800, // Giải pháp quan trọng: ép cứng chiều rộng ảo khi render
-            scrollY: 0,
-            scrollX: 0
-        }, 
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          windowWidth: 1024,
+          scrollX: 0,
+          scrollY: 0
+        },
+        pagebreak: {
+          mode: ['avoid-all', 'css', 'legacy']
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait',
+          compress: true
+        }
       };
 
       html2pdf().set(opt).from(element).save();
